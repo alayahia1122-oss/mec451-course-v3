@@ -2838,6 +2838,43 @@ ${p.solution}
         }
     }
 }
+    (function () {
+  const DB = 'https://mec451-course-default-rtdb.firebaseio.com/courseData.json';
+  function readList(keys, fallback) {
+    for (const k of keys) {
+      try {
+        const v = localStorage.getItem(k);
+        if (v) {
+          const p = JSON.parse(v);
+          if (Array.isArray(p)) return p;
+        }
+      } catch (e) {}
+    }
+    return fallback;
+  }
+  window.syncAllToCloud = async function () {
+    const ann = Array.isArray(window.announcements) ? window.announcements : readList(['mec451_en_announcements', 'mec451_announcements', 'announcements'], []);
+    const lec = Array.isArray(window.lectures) ? window.lectures : readList(['mec451_en_lectures', 'mec451_lectures'], []);
+    const prob = Array.isArray(window.workedProblems) ? window.workedProblems : readList(['mec451_en_problems'], []);
+    const q = Array.isArray(window.allQuestions) ? window.allQuestions : readList(['mec451_en_questions'], []);
+    const payload = {
+      announcements: JSON.stringify(ann),
+      mec451_announcements: JSON.stringify(ann),
+      mec451_en_announcements: JSON.stringify(ann),
+      mec451_lectures: JSON.stringify(lec),
+      mec451_en_lectures: JSON.stringify(lec),
+      mec451_en_problems: JSON.stringify(prob),
+      mec451_en_questions: JSON.stringify(q),
+      updatedAt: Date.now()
+    };
+    const res = await fetch(DB, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('Firebase sync failed: ' + res.status);
+  };
+})();
 </script>
 </body>
 </html>
