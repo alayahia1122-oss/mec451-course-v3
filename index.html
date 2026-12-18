@@ -2331,7 +2331,7 @@ ${p.solution}
             unlockAdminWorkspace();
         }
 
-        function unlockAdminWorkspace() {
+        function unlockAdminWorkspace() {document.body.classList.add('admin-unlocked');
             document.getElementById('admin-login-gate').classList.add('hidden');
             document.getElementById('admin-workspace').classList.remove('hidden');
             showToast('Instructor Portal unlocked for Dr. Islam M. Mesallam.', 'success');
