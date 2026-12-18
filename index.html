@@ -2809,6 +2809,35 @@ ${p.solution}
     setTimeout(function () { renderPanel(false); }, 100);
   });
 })();
+    async function deleteCourseItem(type, idx) {
+    const map = {
+        announcements: { arr: announcements, key: 'mec451_en_announcements', label: 'الإعلان' },
+        lectures: { arr: lectures, key: 'mec451_en_lectures', label: 'المحاضرة' },
+        problems: { arr: workedProblems, key: 'mec451_en_problems', label: 'المسألة' },
+        questions: { arr: allQuestions, key: 'mec451_en_questions', label: 'السؤال' }
+    };
+
+    const target = map[type];
+    if (!target || idx < 0 || idx >= target.arr.length) return;
+
+    const ok = confirm(`متأكد إنك عايز تحذف ${target.label} ده؟`);
+    if (!ok) return;
+
+    target.arr.splice(idx, 1);
+    localStorage.setItem(target.key, JSON.stringify(target.arr));
+    refreshAllViewsAfterChange();
+
+    try {
+        await syncAllToCloud();
+        if (typeof showToast === 'function') {
+            showToast('تم الحذف وحفظه على السحابة.', 'success');
+        }
+    } catch (err) {
+        if (typeof showToast === 'function') {
+            showToast('تم الحذف محلياً فقط، راجع صلاحيات Firebase Rules.', 'error');
+        }
+    }
+}
 </script>
 </body>
 </html>
